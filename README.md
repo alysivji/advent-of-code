@@ -26,6 +26,7 @@ My solutions for [Advent of Code](https://adventofcode.com/).
 | [2023](2023/) | Dart       |
 | [2024](2024/) | TypeScript |
 | [2025](2025/) | TypeScript |
+| [2026](2026/) | Rust       |
 
 ## Description
 
