@@ -1,5 +1,6 @@
 use std::collections::BinaryHeap;
 use std::collections::HashMap;
+use std::fs;
 
 // not sure why this is an &str, but sure
 const TEST_INPUT: &str = "57
@@ -24,25 +25,44 @@ const TEST_INPUT: &str = "57
 43
 76";
 
-fn part1(ids: Vec<u32>) -> u32 {
+fn parse_input(input: &str) -> Vec<i32> {
+    input
+        .split_whitespace()
+        .map(|item| item.parse::<i32>().unwrap())
+        .collect()
+}
+
+#[derive(PartialEq)]
+enum HeapKind {
+    MIN,
+    MAX
+}
+
+fn find_most_common(ids: &Vec<i32>, n: i8, kind: HeapKind) -> i32 {
     // build the counter
-    let mut counter: HashMap<u32, u32> = HashMap::new();
+    let mut counter: HashMap<i32, i32> = HashMap::new();
     for id in ids {
         // entry API
-        let count = counter.entry(id).or_insert(0);
+        let count = counter.entry(*id).or_insert(0);
         // i assume this is updating via a pointer
         *count += 1;
     }
 
     // sort by counts
-    let mut heap: BinaryHeap<(&u32, &u32)> = BinaryHeap::new();
+    let mut heap: BinaryHeap<(i32, &i32)> = BinaryHeap::new();
     for (key, val) in counter.iter() {
-        heap.push((val, key))
+        let val_to_use;
+        if kind == HeapKind::MIN {
+            val_to_use = -1 * *val;
+        } else {
+            val_to_use = *val;
+        }
+        heap.push((val_to_use, key))
     }
 
-    // find top 3
-    let mut result: u32 = 1;
-    for _num in 0..3 {
+    // find top n and multiple together
+    let mut result: i32 = 1;
+    for _num in 0..n {
         let (_, &key) = heap.pop().unwrap();
         result *= &key;
     }
@@ -51,13 +71,18 @@ fn part1(ids: Vec<u32>) -> u32 {
 }
 
 fn main() {
-    let ids: Vec<u32> = TEST_INPUT
-        .split_whitespace()
-        .map(|item| item.parse::<u32>().unwrap())
-        .collect();
+    let test_ids: Vec<i32> = parse_input(TEST_INPUT);
 
-    let part1_test_result = part1(ids);
-    assert_eq!(part1_test_result, 186276);
+    let puzzle_input = fs::read_to_string("data/day01_input.txt").expect("Failed to read input.");
+    let puzzle_ids = parse_input(&puzzle_input);
 
-    println!("Part 1: {part1_test_result}")
+    // // part 1
+    assert_eq!(find_most_common(&test_ids, 3, HeapKind::MAX), 186276);
+    let part1 = find_most_common(&puzzle_ids, 3, HeapKind::MAX);
+    println!("Part 1: {part1}");
+
+    // part 2
+    assert_eq!(find_most_common(&test_ids, 3, HeapKind::MIN), 193050);
+    let part2 = find_most_common(&puzzle_ids, 3, HeapKind::MIN);
+    println!("Part 1: {part2}")
 }
